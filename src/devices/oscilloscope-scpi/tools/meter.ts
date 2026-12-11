@@ -2,7 +2,7 @@ import * as z from 'zod';
 import { onOff, plan } from '../../../scpi/commands.ts';
 import { UnsupportedError } from '../../../scpi/instrument.ts';
 import { stripHeader } from '../../../scpi/values.ts';
-import type { Values } from '../../../tools/params.ts';
+import { nonEmpty, type Values } from '../../../tools/params.ts';
 import { reading, type ScpiScope } from '../scope.ts';
 import { mutating, readOnly, tool } from './define.ts';
 
@@ -103,7 +103,7 @@ const functions: Record<string, Measurement> = {
 	},
 };
 
-const names = Object.keys(functions) as [string, ...string[]];
+const names = nonEmpty('meter function', Object.keys(functions));
 const named = (code: string): string | undefined =>
 	names.find((name) => functions[name]?.code.toUpperCase() === code.toUpperCase());
 

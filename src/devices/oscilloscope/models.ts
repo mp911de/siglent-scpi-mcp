@@ -3,7 +3,8 @@ import { type Dialect, type Guide, type Resolution, resolveFamily } from '../fam
 export type { Dialect, Guide, Resolution } from '../families.ts';
 
 export type Support = 'supported' | 'unsupported' | 'unknown';
-export type Feature = 'base' | 'spo' | 'xe' | 'mso' | 'mso_xe' | 'awg' | 'obsolete';
+export const features = ['base', 'spo', 'xe', 'mso', 'mso_xe', 'awg', 'obsolete'] as const;
+export type Feature = (typeof features)[number];
 
 export interface Capabilities {
 	family: string;
@@ -32,15 +33,21 @@ const availability: Record<Feature, Record<Guide, Support>> = {
 	obsolete: { xe: no, '1000x': option, '2000x': option, nonSpo: option },
 };
 
-export const features = Object.keys(availability) as Feature[];
-
 export function describeModel(model: string): Capabilities {
 	const known = resolveFamily(model);
 	const declaration = known?.declaration;
 	const channels = Number(/^SDS\d*(\d)/.exec(model)?.[1]) || undefined;
 	const support = (feature: Feature): Support =>
 		declaration?.guide ? availability[feature][declaration.guide] : known ? 'unsupported' : 'unknown';
-	const entries = features.map((feature) => [feature, support(feature)] as const);
+	const featureSupport: Record<Feature, Support> = {
+		base: support('base'),
+		spo: support('spo'),
+		xe: support('xe'),
+		mso: support('mso'),
+		mso_xe: support('mso_xe'),
+		awg: support('awg'),
+		obsolete: support('obsolete'),
+	};
 	return {
 		family: known?.family ?? 'unknown',
 		dialect: declaration?.dialect ?? 'unknown',
@@ -48,6 +55,6 @@ export function describeModel(model: string): Capabilities {
 		channels,
 		spo: declaration?.spo,
 		resolution: declaration?.resolution ?? (declaration?.guide ? eightBit : {}),
-		features: Object.fromEntries(entries) as Record<Feature, Support>,
+		features: featureSupport,
 	};
 }

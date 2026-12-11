@@ -4,8 +4,8 @@
 import * as z from 'zod';
 import { nr3 } from '../../../scpi/commands.ts';
 import { asQuantity, asState, parseFields } from '../../../scpi/values.ts';
-import { clamped, type Param, param, type Values } from '../../../tools/params.ts';
-import { type Channel, channels, counted as guarded, type ScpiScope } from '../scope.ts';
+import { clamped, nonEmpty, type Param, param, type Values } from '../../../tools/params.ts';
+import { channels, counted as guarded, isChannel, type ScpiScope } from '../scope.ts';
 
 export const VOLT = 1e-6;
 export const PICOSECOND = 1e-12;
@@ -85,9 +85,9 @@ export const canfdDataRates = ['500kbps', '1Mbps', '2Mbps', '5Mbps', '8Mbps', '1
 // A parameter is one builder shared by every subsystem that has it, invoked with that subsystem's own command: the
 // schema instance is shared too, which is what lets the public input field carry the union of what they take.
 export const choice =
-	(name: string, values: readonly [string, ...string[]], what: string) =>
+	(name: string, values: readonly string[], what: string) =>
 	(mnemonic: string): Param =>
-		param(name, mnemonic, z.enum(values), what, (raw) => asState(raw, values));
+		param(name, mnemonic, z.enum(nonEmpty(name, values)), what, (raw) => asState(raw, values));
 
 export const measured =
 	(name: string, schema: z.ZodType, what: string, floor: number) =>
@@ -121,11 +121,7 @@ const LINES = 'an analog channel C1-C4 or a digital channel D0-D15';
 const NONE = ', or DIS for no source';
 
 export const lineSource = (name: string, line: string, values: readonly string[] = mixed) =>
-	choice(
-		name,
-		values as unknown as [string, ...string[]],
-		`${line} line: ${LINES}${values.includes('DIS') ? NONE : ''}`,
-	);
+	choice(name, values, `${line} line: ${LINES}${values.includes('DIS') ? NONE : ''}`);
 
 export const lineThreshold = (name: string, line: string) =>
 	measured(name, levelVolts, `threshold of the ${line} line in volts`, VOLT);
@@ -303,7 +299,7 @@ export function gateSources(scope: ScpiScope, input: Record<string, unknown>): v
 	);
 	for (const value of new Set(values)) {
 		if (typeof value !== 'string') continue;
-		if ((channels as readonly string[]).includes(value)) scope.requireChannel(value as Channel);
+		if (isChannel(value)) scope.requireChannel(value);
 		if ((digitals as readonly string[]).includes(value)) {
 			scope.warn(`${value} is a digital channel and requires the MSO option. Option availability is not known`);
 		}

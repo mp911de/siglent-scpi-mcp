@@ -23,7 +23,7 @@ import {
 	settings,
 	type Values,
 } from '../../../tools/params.ts';
-import { type Channel, channels, counted, type ScpiScope } from '../scope.ts';
+import { channels, counted, type ScpiScope } from '../scope.ts';
 import { destructive, mutating, readOnly, tool } from './define.ts';
 
 const GVALUE = ':FUNCtion:GVALue';
@@ -302,7 +302,7 @@ function gateSources(scope: ScpiScope, ...named: unknown[]): void {
 	for (const source of named) {
 		if (typeof source !== 'string') continue;
 		const channel = analog.exec(source)?.[1];
-		if (channel) scope.requireChannel(`C${channel}` as Channel);
+		if (channel) scope.requireChannel(`C${channel}`);
 		if (source.startsWith('Z')) scope.warn(`${source} is a zoomed source and requires zoom to be enabled`);
 	}
 }

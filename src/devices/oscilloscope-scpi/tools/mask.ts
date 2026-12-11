@@ -2,7 +2,7 @@ import * as z from 'zod';
 import { plan } from '../../../scpi/commands.ts';
 import { isOn, parseKeyValues, quoted, stripHeader } from '../../../scpi/values.ts';
 import { applied, compare, flag, inputs, type Param, readback, settings, type Values } from '../../../tools/params.ts';
-import { type Channel, channels, counted as guarded, type ScpiScope } from '../scope.ts';
+import { channels, counted as guarded, type ScpiScope } from '../scope.ts';
 import { destructive, mutating, readOnly, tool } from './define.ts';
 import { choice } from './serial.ts';
 import { filePath } from './storage.ts';
@@ -66,7 +66,7 @@ const rows: Param[] = [
 
 function gate(scope: ScpiScope, source: unknown): void {
 	if (typeof source !== 'string') return;
-	scope.requireChannel(`C${source.slice(1)}` as Channel);
+	scope.requireChannel(`C${source.slice(1)}`);
 	if (source.startsWith('Z')) scope.warn(`${source} is a zoomed source and requires zoom to be enabled`);
 }
 

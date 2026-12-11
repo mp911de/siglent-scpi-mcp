@@ -3,7 +3,7 @@ import type { FrameReader } from '../../../scpi/codec.ts';
 import { ScpiError, type ScpiSession } from '../../../scpi/connection.ts';
 import { asQuantity, parseKeyValues, parseQuantity, type Quantity } from '../../../scpi/values.ts';
 import { compare, inputs, pairs, param, type Values } from '../../../tools/params.ts';
-import { type Channel, channels, type Scope, UnsupportedError } from '../scope.ts';
+import { channels, type Scope, UnsupportedError } from '../scope.ts';
 import { mutating, tool } from './define.ts';
 import { type MathDefinition, readDefinition } from './math.ts';
 import { digitals, timeoutMs } from './schema.ts';
@@ -133,6 +133,9 @@ const csv = (header: string, times: number[] | undefined, series: number[]): str
 interface WaveformInput extends Values {
 	source?: Source;
 	channel?: Source;
+	sparsing?: number;
+	points?: number;
+	first_point?: number;
 	output: 'points' | 'summary' | 'csv';
 	horizontal_divisions: number;
 	timeout_ms?: number;
@@ -151,7 +154,7 @@ async function requireSource(
 	}
 	if (kind === 'analog') {
 		scope.requireLegacyDialect();
-		scope.requireChannel(source as Channel);
+		scope.requireChannel(source);
 		return undefined;
 	}
 	scope.require('xe');
@@ -200,9 +203,9 @@ export const waveformTools = [
 				throw new ScpiError('A waveform source is required. Set source or channel to C1-C4, Math, or D0-D15.');
 			const kind = kindOf(source);
 			const requested = {
-				sparsing: (input.sparsing as number) ?? 0,
-				points: (input.points as number) ?? (kind === 'math' ? 0 : DEFAULT_POINTS),
-				first_point: (input.first_point as number) ?? 0,
+				sparsing: input.sparsing ?? 0,
+				points: input.points ?? (kind === 'math' ? 0 : DEFAULT_POINTS),
+				first_point: input.first_point ?? 0,
 			};
 			const bounded = requested.points > 0 || requested.sparsing > 1 || requested.first_point > 0;
 			const setup = `WFSU ${pairs(params, requested)}`;

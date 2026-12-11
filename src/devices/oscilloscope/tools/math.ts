@@ -3,7 +3,7 @@ import { plan } from '../../../scpi/commands.ts';
 import type { ScpiSession } from '../../../scpi/connection.ts';
 import { asQuantity, parseQuantity, stripHeader } from '../../../scpi/values.ts';
 import { applied, flag, inputs, param, readback, settings, type Values } from '../../../tools/params.ts';
-import type { Channel, Scope } from '../scope.ts';
+import { type Channel, channels, type Scope } from '../scope.ts';
 import { mutating, readOnly, tool } from './define.ts';
 import { channel } from './schema.ts';
 
@@ -32,12 +32,18 @@ const equationOf = (operation: MathOperation, [first, second]: readonly Channel[
 
 const binary = /^(C[1-4])([-+*/])(C[1-4])$/;
 const unary = /^(FFT|INTG|DIFF|SQRT)(C[1-4])$/;
+const channelSet = new Set<string>(channels);
+const isChannel = (value: string): value is Channel => channelSet.has(value);
 
 function describeEquation(equation: string): { operation?: MathOperation; sources?: Channel[] } {
 	const two = binary.exec(equation);
-	if (two) return { operation: byOperator.get(two[2] ?? ''), sources: [two[1], two[3]] as Channel[] };
+	if (two && two[1] !== undefined && two[3] !== undefined && isChannel(two[1]) && isChannel(two[3])) {
+		return { operation: byOperator.get(two[2] ?? ''), sources: [two[1], two[3]] };
+	}
 	const one = unary.exec(equation);
-	if (one) return { operation: byTransform.get(one[1] ?? ''), sources: [one[2]] as Channel[] };
+	if (one && one[2] !== undefined && isChannel(one[2])) {
+		return { operation: byTransform.get(one[1] ?? ''), sources: [one[2]] };
+	}
 	return {};
 }
 
@@ -177,7 +183,7 @@ export const mathTools = [
 				for (const source of input.sources ?? []) scope.requireChannel(source);
 				await guard(session, scope, input);
 				for (const command of commands) await session.command(command);
-				return { commands, state: await readMath(session, input as Values) };
+				return { commands, state: await readMath(session, input) };
 			});
 		},
 	}),

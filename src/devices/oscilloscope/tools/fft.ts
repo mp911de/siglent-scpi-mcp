@@ -165,7 +165,7 @@ export const fftTools = [
 				if (params.some((p) => exclusive.has(p.mnemonic) && input[p.name] !== undefined)) scope.requireSupport('xe');
 				await guard(session, scope, input, xe);
 				for (const command of commands) await session.command(command);
-				const state = await readFft(session, xe, input as Values);
+				const state = await readFft(session, xe, input);
 				compare(scope, clamping, input, state, 'the legal range depends on the scale and the model');
 				return { commands, state };
 			});

@@ -4,7 +4,7 @@ import { ScpiError, type ScpiSession } from '../../../scpi/connection.ts';
 import { isOn, parseQuantity } from '../../../scpi/values.ts';
 import { timeoutMs } from '../../../tools/schema.ts';
 import { horizontalGrid } from '../models.ts';
-import { type Channel, channels, counted } from '../scope.ts';
+import { channels, counted } from '../scope.ts';
 import { destructive, tool } from './define.ts';
 import { type Preamble, parsePreamble } from './preamble.ts';
 
@@ -147,7 +147,7 @@ export const waveformTools = [
 							`${source} is switched off. Enable it with configure_math {function: ${math[1]}, enabled: true} before transferring it`,
 						);
 					}
-				} else scope.requireChannel(source as Channel);
+				} else scope.requireChannel(source);
 				const grid = input.horizontal_divisions ?? horizontalGrid(scope.identity?.model ?? '');
 				const commands: string[] = [];
 				const send = async (command: string) => {

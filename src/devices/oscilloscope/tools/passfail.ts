@@ -13,7 +13,7 @@ import {
 	settings,
 	type Values,
 } from '../../../tools/params.ts';
-import { type Channel, channels, type Scope } from '../scope.ts';
+import { channels, type Scope } from '../scope.ts';
 import { destructive, mutating, readOnly, tool } from './define.ts';
 import { channel } from './schema.ts';
 
@@ -143,7 +143,7 @@ export const passFailTools = [
 			);
 			return scope.execute(async (session) => {
 				scope.require('xe');
-				if (input.source !== undefined) scope.requireChannel(input.source as Channel);
+				if (typeof input.source === 'string') scope.requireChannel(input.source);
 				for (const command of commands) await session.command(command);
 				const state = await readMask(session, input);
 				compare(scope, params, input, state);

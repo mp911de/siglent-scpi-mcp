@@ -149,7 +149,7 @@ export const referenceTools = [
 				for (const command of selecting) await session.command(command);
 				await guard(session, scope, input);
 				for (const command of rest) await session.command(command);
-				const state = await readback(session, applied(params, input as Values));
+				const state = await readback(session, applied(params, input));
 				compare(scope, params, input, state);
 				return { commands, state };
 			});

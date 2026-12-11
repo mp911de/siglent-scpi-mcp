@@ -7,13 +7,15 @@ import { type Instrument, UnsupportedError, withWarnings } from '../scpi/instrum
 // The gate a high-impact tool sits behind. A tool without one is exposed unless a filter hides it.
 export type Exposure = 'dangerous' | 'screenshots' | 'lock';
 
+type Attachments = Record<string, unknown> & { content?: CallToolResult['content'] };
+
 export interface ToolDefinition<Input extends z.ZodObject = z.ZodObject, I extends Instrument = Instrument> {
 	name: string;
 	description: string;
 	input?: Input;
 	annotations: ToolAnnotations;
 	exposure?: Exposure;
-	handler(args: z.output<Input>, instrument: I): Promise<Record<string, unknown>>;
+	handler(args: z.output<Input>, instrument: I): Promise<Attachments>;
 }
 
 export const readOnly: ToolAnnotations = { readOnlyHint: true, idempotentHint: true, openWorldHint: false };
@@ -32,7 +34,7 @@ export const destructive: ToolAnnotations = {
 
 export const tool = <Input extends z.ZodObject, I extends Instrument = Instrument>(
 	definition: ToolDefinition<Input, I>,
-): ToolDefinition<z.ZodObject, I> => definition;
+): ToolDefinition<Input, I> => definition;
 
 export function registerTools<I extends Instrument>(
 	server: McpServer,
@@ -51,9 +53,6 @@ export function registerTools<I extends Instrument>(
 		);
 	}
 }
-
-// A handler returns JSON; the reserved `content` key carries MCP content blocks too large to belong in it.
-type Attachments = Record<string, unknown> & { content?: CallToolResult['content'] };
 
 export interface ToolError {
 	error: string;
@@ -91,9 +90,9 @@ function invoke<I extends Instrument>(
 				traced(`tool ${definition.name}`, { 'mcp.tool.name': definition.name }, async () => {
 					const started = performance.now();
 					try {
-						const { content = [], ...handled } = (await withWarnings(warnings, () =>
+						const { content = [], ...handled } = await withWarnings(warnings, () =>
 							definition.handler(args, instrument),
-						)) as Attachments;
+						);
 						const result = warnings.length > 0 ? { ...handled, warnings } : handled;
 						log().info({ args, ms: elapsed(started) }, 'tool call');
 						return {

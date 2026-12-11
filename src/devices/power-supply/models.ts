@@ -76,11 +76,22 @@ export function describeSupply(model: string): Capabilities {
 	const table = set ? sets[set] : undefined;
 	const support = (feature: Feature): Support =>
 		table ? (table.features[feature] ? 'supported' : 'unsupported') : 'unknown';
+	const featureSupport: Record<Feature, Support> = {
+		powerMeasure: support('powerMeasure'),
+		ovpOcp: support('ovpOcp'),
+		timer: support('timer'),
+		wireMode: support('wireMode'),
+		waveDisplay: support('waveDisplay'),
+		track: support('track'),
+		fixedThirdChannel: support('fixedThirdChannel'),
+		lanConfig: support('lanConfig'),
+		deleteSavedStates: support('deleteSavedStates'),
+	};
 	return {
 		family: known?.family ?? 'unknown',
 		set,
 		channels: table?.channels,
 		rating: ratings[model],
-		features: Object.fromEntries(features.map((feature) => [feature, support(feature)])) as Record<Feature, Support>,
+		features: featureSupport,
 	};
 }

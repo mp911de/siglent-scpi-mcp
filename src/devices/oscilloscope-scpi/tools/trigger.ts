@@ -2,7 +2,17 @@ import * as z from 'zod';
 import { nr3, plan } from '../../../scpi/commands.ts';
 import type { ScpiSession } from '../../../scpi/connection.ts';
 import { asQuantity, asState, isOn, parseFields, stripHeader } from '../../../scpi/values.ts';
-import { applied, compare, inputs, type Param, param, readback, settings, type Values } from '../../../tools/params.ts';
+import {
+	applied,
+	compare,
+	inputs,
+	nonEmpty,
+	type Param,
+	param,
+	readback,
+	settings,
+	type Values,
+} from '../../../tools/params.ts';
 import { channels, type ScpiScope } from '../scope.ts';
 import { mutating, readOnly, tool } from './define.ts';
 import {
@@ -732,7 +742,7 @@ const optional: readonly string[] = ['FLEXray', 'CANFd', 'IIS', 'SENT', 'M1553',
 // trigger field of its own, so the scope decides.
 const custom: readonly string[] = ['frame_rate', 'line_count', 'field_count', 'interlace'];
 
-const names = Object.keys(types) as [string, ...string[]];
+const names = nonEmpty('trigger type', Object.keys(types));
 
 const triggerType = param(
 	'type',

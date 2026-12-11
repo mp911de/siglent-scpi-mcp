@@ -132,7 +132,7 @@ export const acquisitionTools = [
 				if (mode === 'HIGH_RES') scope.requireSupport('spo');
 				for (const command of commands) await session.command(command);
 				const status = action === undefined ? undefined : parseStatus(await session.query('SAST?'));
-				const echoed = await readback(session, applied(params, input as Values));
+				const echoed = await readback(session, applied(params, input));
 				const grouped = mode !== undefined || average_count !== undefined || memory_depth !== undefined;
 				const group = grouped ? await readAcquired(session) : undefined;
 				if (group) verify(group, mode, average_count, memory_depth);

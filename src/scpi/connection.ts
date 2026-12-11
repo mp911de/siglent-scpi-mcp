@@ -188,7 +188,12 @@ export class ScpiConnection {
 		} catch (error) {
 			socket.destroy();
 			if (signal?.aborted) throw new CancelledError(request?.sent ?? []);
-			throw new ScpiError(`Cannot connect to ${host}:${port}: ${(error as Error).message}`, { cause: error });
+			throw new ScpiError(
+				`Cannot connect to ${host}:${port}: ${error instanceof Error ? error.message : String(error)}`,
+				{
+					cause: error,
+				},
+			);
 		}
 		socket.on('data', (chunk: Buffer) => this.#receive(chunk));
 		socket.on('error', (error) =>

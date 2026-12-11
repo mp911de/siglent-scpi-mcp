@@ -213,7 +213,10 @@ async function readBus(session: ScpiSession, name: Bus, fields: BusFields): Prom
 
 async function readBuses(session: ScpiSession, wanted: Partial<Record<Bus, BusFields>>): Promise<Values> {
 	const state: Values = {};
-	for (const [name, fields] of Object.entries(wanted)) state[name] = await readBus(session, name as Bus, fields);
+	for (const name of busNames) {
+		const fields = wanted[name];
+		if (fields !== undefined) state[name] = await readBus(session, name, fields);
+	}
 	return state;
 }
 
@@ -311,33 +314,42 @@ export const digitalTools = [
 		annotations: mutating,
 		handler: (input, scope) => {
 			const { lines, labels, thresholds, buses: wantedBuses } = input;
-			const values = input as Values;
 			const commands = plan(
-				...settings([enabled, active], values),
+				...settings([enabled, active], input),
 				...Object.entries(lines ?? {}).map(([line, on]) => `${at(LINE, suffix(line))} ${onOff(on)}`),
 				...Object.entries(labels ?? {}).map(([line, text]) => `${at(LABEL, suffix(line))} ${quoted(text)}`),
-				...settings(geometry, values),
-				...Object.entries(thresholds ?? {}).map(([group, spec]) => thresholdCommand(group as Group, spec)),
-				...Object.entries(wantedBuses ?? {}).flatMap(([name, spec]) => busCommands(name as Bus, spec)),
+				...settings(geometry, input),
+				...groupNames.flatMap((group) => (thresholds?.[group] ? [thresholdCommand(group, thresholds[group])] : [])),
+				...busNames.flatMap((name) => (wantedBuses?.[name] ? busCommands(name, wantedBuses[name]) : [])),
 			);
 			return scope.execute(async (session) => {
 				msoUnknown(scope);
 				warnNarrowThreshold(scope, thresholds);
 				for (const command of commands) await session.command(command);
 				const state: Values = {
-					...(await readback(session, applied([enabled, active], values))),
+					...(await readback(session, applied([enabled, active], input))),
 					...(lines && { lines: await readLines(session, Object.keys(lines)) }),
 					...(labels && { labels: await readLabels(session, Object.keys(labels)) }),
-					...(await readback(session, applied(geometry, values))),
-					...(thresholds && { thresholds: await readThresholds(session, Object.keys(thresholds) as Group[]) }),
+					...(await readback(session, applied(geometry, input))),
+					...(thresholds && {
+						thresholds: await readThresholds(
+							session,
+							groupNames.filter((group) => thresholds[group] !== undefined),
+						),
+					}),
 					...(wantedBuses && {
 						buses: await readBuses(
 							session,
-							Object.fromEntries(Object.entries(wantedBuses).map(([name, spec]) => [name, touched(spec)])),
+							Object.fromEntries(
+								busNames.flatMap((name) => {
+									const spec = wantedBuses[name];
+									return spec === undefined ? [] : [[name, touched(spec)]];
+								}),
+							),
 						),
 					}),
 				};
-				compare(scope, [enabled, active, ...geometry], values, state);
+				compare(scope, [enabled, active, ...geometry], input, state);
 				verifyRecord(scope, 'lines', lines, state.lines);
 				verifyRecord(scope, 'labels', labels, state.labels);
 				verifyThresholds(scope, thresholds, (state.thresholds ?? {}) as Awaited<ReturnType<typeof readThresholds>>);

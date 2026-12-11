@@ -438,7 +438,7 @@ export const triggerTools = [
 				if (type === 'SERIAL') scope.require('xe');
 				else scope.requireLegacyDialect();
 				const source = input.source;
-				if (typeof source === 'string' && source.startsWith('C')) scope.requireChannel(source as Channel);
+				if (typeof source === 'string' && source.startsWith('C')) scope.requireChannel(source);
 				if (input.standard === 'CUST' && input.line !== undefined) {
 					scope.warn('The line count for a Custom TV standard depends on its interlace. line was sent unchecked.');
 				}

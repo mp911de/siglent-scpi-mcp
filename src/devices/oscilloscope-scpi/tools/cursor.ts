@@ -14,7 +14,7 @@ import {
 	settings,
 	type Values,
 } from '../../../tools/params.ts';
-import { type Channel, reading, type ScpiScope } from '../scope.ts';
+import { reading, type ScpiScope } from '../scope.ts';
 import { mutating, readOnly, tool } from './define.ts';
 import { advancedTypes, paired, sources } from './measure.ts';
 
@@ -141,7 +141,7 @@ const analog = /^[CZ](\d)$/;
 function gate(scope: ScpiScope, source: unknown): void {
 	if (typeof source !== 'string') return;
 	const channel = analog.exec(source)?.[1];
-	if (channel) scope.requireChannel(`C${channel}` as Channel);
+	if (channel) scope.requireChannel(`C${channel}`);
 	else if (source === 'DIGital') {
 		scope.warn('Digital sources require the MSO option. Option availability is not known');
 	} else scope.warn(`Whether ${source} carries a waveform is not known. The source is used as requested`);

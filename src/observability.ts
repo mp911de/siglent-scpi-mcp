@@ -35,7 +35,7 @@ export function traced<T>(name: string, attributes: Attributes, fn: () => Promis
 		try {
 			return await fn();
 		} catch (error) {
-			span.recordException(error as Error);
+			span.recordException(error instanceof Error ? error : new Error(String(error)));
 			span.setStatus({ code: SpanStatusCode.ERROR, message: String(error) });
 			throw error;
 		} finally {

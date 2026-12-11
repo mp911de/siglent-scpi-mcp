@@ -15,7 +15,7 @@ import {
 	settings,
 	type Values,
 } from '../../../tools/params.ts';
-import { type Channel, channels, counted as guarded, reading as read, type ScpiScope } from '../scope.ts';
+import { channels, counted as guarded, reading as read, type ScpiScope } from '../scope.ts';
 import { destructive, mutating, readOnly, tool } from './define.ts';
 
 const MEASURE = ':MEASure';
@@ -145,7 +145,7 @@ const digital = /^Z?D\d+$/;
 // reference or the MSO option carries a waveform, so those are sent as asked and say so.
 function gateSource(scope: ScpiScope, source: string): void {
 	const channel = analog.exec(source)?.[1];
-	if (channel) scope.requireChannel(`C${channel}` as Channel);
+	if (channel) scope.requireChannel(`C${channel}`);
 	else if (digital.test(source)) {
 		scope.warn(`${source} is a digital source and requires the MSO option. Option availability is not known`);
 	} else scope.warn(`Whether ${source} carries a waveform is not known. The source is used as requested`);

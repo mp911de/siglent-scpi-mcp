@@ -22,6 +22,12 @@ export interface Param {
 export type Values = Record<string, unknown>;
 type Parse = Param['parse'];
 
+export const nonEmpty = <T extends string>(name: string, values: readonly T[]): [T, ...T[]] => {
+	const [first, ...rest] = values;
+	if (first === undefined) throw new Error(`${name} requires at least one choice`);
+	return [first, ...rest];
+};
+
 export const param = (name: string, mnemonic: string, schema: z.ZodType, what: string, parse?: Parse): Param => ({
 	name,
 	mnemonic,
@@ -45,30 +51,31 @@ export const clamped = (
 ): Param => ({ ...param(name, mnemonic, schema, what, parse), floor });
 
 const encode = (value: unknown): string => (typeof value === 'boolean' ? onOff(value) : String(value));
+const readValue = (values: object, name: string): unknown => Reflect.get(values, name);
 
-const given = (params: readonly Param[], values: Values) =>
+const given = (params: readonly Param[], values: object) =>
 	params
-		.filter((p) => values[p.name] !== undefined)
-		.map((p) => [p.mnemonic, (p.wire ?? encode)(values[p.name])] as const);
+		.filter((p) => readValue(values, p.name) !== undefined)
+		.map((p) => [p.mnemonic, (p.wire ?? encode)(readValue(values, p.name))] as const);
 
 export const inputs = (params: readonly Param[]): z.ZodRawShape =>
 	Object.fromEntries(params.map((p) => [p.name, p.schema.optional().describe(p.description)]));
 
-export const pairs = (params: readonly Param[], values: Values): string => given(params, values).flat().join(',');
+export const pairs = (params: readonly Param[], values: object): string => given(params, values).flat().join(',');
 
 // The positional form of a composite line, where the guide names no mnemonics: DATE 1,NOV,2017,14,38,16.
-export const list = (params: readonly Param[], values: Values): string =>
+export const list = (params: readonly Param[], values: object): string =>
 	given(params, values)
 		.map(([, value]) => value)
 		.join(',');
 
-export const settings = (params: readonly Param[], values: Values, prefix = ''): string[] =>
+export const settings = (params: readonly Param[], values: object, prefix = ''): string[] =>
 	given(params, values).map(([mnemonic, value]) => `${prefix}${mnemonic} ${value}`);
 
 // A mutating tool echoes what its own request set; the whole table is what the matching get_ tool is for. One field
 // of a serial trigger otherwise costs thirteen queries on a connection every client shares.
-export const applied = (params: readonly Param[], values: Values): readonly Param[] =>
-	params.filter(({ name }) => values[name] !== undefined);
+export const applied = (params: readonly Param[], values: object): readonly Param[] =>
+	params.filter(({ name }) => readValue(values, name) !== undefined);
 
 export async function readback(session: ScpiSession, params: readonly Param[], prefix = ''): Promise<Values> {
 	const state: Values = {};
@@ -79,7 +86,8 @@ export async function readback(session: ScpiSession, params: readonly Param[], p
 const scalar = (value: unknown): number | undefined => {
 	if (typeof value === 'number') return value;
 	if (typeof value === 'string') return parseQuantity(value)?.value;
-	const inner = (value as { value?: unknown } | null | undefined)?.value;
+	if (typeof value !== 'object' || value === null || !('value' in value)) return undefined;
+	const inner = value.value;
 	return typeof inner === 'number' ? inner : undefined;
 };
 
@@ -97,12 +105,12 @@ function matches({ floor }: Param, wanted: unknown, applied: unknown): boolean {
 export function compare(
 	instrument: Instrument,
 	params: readonly Param[],
-	input: Values,
+	input: object,
 	state: Values,
 	why = '',
 ): void {
 	for (const row of params) {
-		const wanted = input[row.name];
+		const wanted = readValue(input, row.name);
 		if (wanted === undefined || !(row.name in state) || matches(row, wanted, state[row.name])) continue;
 		instrument.warn(
 			`${row.name} was set to ${JSON.stringify(wanted)} but the scope reports ${show(state[row.name])}${why && ` because ${why}`}`,

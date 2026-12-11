@@ -8,6 +8,7 @@ import {
 	flag,
 	inputs,
 	list,
+	nonEmpty,
 	type Param,
 	pairs,
 	param,
@@ -16,7 +17,7 @@ import {
 	type Values,
 } from '../../../tools/params.ts';
 import type { Support } from '../models.ts';
-import { type Channel, channels, type Scope, UnsupportedError } from '../scope.ts';
+import { channels, type Scope, UnsupportedError } from '../scope.ts';
 import { destructive, readOnly, tool } from './define.ts';
 import { channel, hertz, pathSegment, volts } from './schema.ts';
 
@@ -371,7 +372,7 @@ const registry = {
 
 type Id = keyof typeof registry;
 
-const ids = Object.keys(registry) as [Id, ...Id[]];
+const ids = nonEmpty<Id>('obsolete command', Object.keys(registry) as Id[]);
 
 const entry = (id: Id): Obsolete => registry[id];
 
@@ -554,7 +555,7 @@ export const obsoleteTools = [
 				const { target, params, composite } = entry(id);
 				for (const { name } of fields(id)) {
 					const value = String(given[name]);
-					if ((channels as readonly string[]).includes(value)) scope.requireChannel(value as Channel);
+					if ((channels as readonly string[]).includes(value)) scope.requireChannel(value);
 				}
 				const prefix = target ? `${String(given[target.name])}:` : '';
 				const sent = composite

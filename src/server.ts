@@ -1,7 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { localhostHostValidation, localhostOriginValidation, toNodeHandler } from '@modelcontextprotocol/node';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Driver } from './devices/index.ts';
@@ -71,8 +70,11 @@ export async function startServer<I extends Instrument>(
 	});
 	await once(http.listen(config.port, config.host), 'listening');
 
-	const { address, port } = http.address() as AddressInfo;
-	const url = `http://${address.includes(':') ? `[${address}]` : address}:${port}${config.path}`;
+	const address = http.address();
+	if (address === null || typeof address === 'string')
+		throw new Error('The HTTP server did not bind to a TCP address.');
+	const { address: host, port } = address;
+	const url = `http://${host.includes(':') ? `[${host}]` : host}:${port}${config.path}`;
 	return {
 		url,
 		// A transfer in flight holds the serialized SCPI queue for as long as the instrument takes, so shutdown gives

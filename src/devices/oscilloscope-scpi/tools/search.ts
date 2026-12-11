@@ -1,7 +1,17 @@
 import * as z from 'zod';
 import { plan } from '../../../scpi/commands.ts';
 import { asState, isOn } from '../../../scpi/values.ts';
-import { applied, compare, flag, type Param, param, readback, settings, type Values } from '../../../tools/params.ts';
+import {
+	applied,
+	compare,
+	flag,
+	nonEmpty,
+	type Param,
+	param,
+	readback,
+	settings,
+	type Values,
+} from '../../../tools/params.ts';
 import { channels, counted as guarded } from '../scope.ts';
 import { destructive, mutating, readOnly, tool } from './define.ts';
 import {
@@ -88,7 +98,7 @@ const modes: Record<string, Param[]> = {
 	],
 };
 
-const names = Object.keys(modes) as [string, ...string[]];
+const names = nonEmpty('search mode', Object.keys(modes));
 
 const searchRow = flag('search', SEARCH, 'Whether the search function is on', isOn);
 const modeRow = param(

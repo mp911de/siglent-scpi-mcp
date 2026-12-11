@@ -111,7 +111,9 @@ const gateRow = (protocol: Protocol) => protocol.params.find(({ name }) => name 
 
 const gateValues = (protocol: Protocol): string[] => {
 	const row = gateRow(protocol);
-	return row?.schema instanceof z.ZodEnum ? (row.schema.options as string[]) : [];
+	return row?.schema instanceof z.ZodEnum
+		? row.schema.options.filter((option): option is string => typeof option === 'string')
+		: [];
 };
 
 function conditionProblem(protocol: Protocol, input: Values, condition?: string): string | undefined {
@@ -405,7 +407,7 @@ const spi: Protocol = {
 };
 
 const spiInput = protocolInput(spi).refine(
-	({ data, data_length }: Values) => data === undefined || (data as string).split(',').length === data_length,
+	({ data, data_length }: Values) => typeof data !== 'string' || data.split(',').length === data_length,
 	{
 		message: 'data requires exactly data_length values. Provide data_length in the same request.',
 		path: ['data'],
@@ -424,7 +426,7 @@ const baudRow = (standard: number[], min: number, max: number): Param => ({
 		`Baud rate in bits per second from ${min} to ${max}. Standard rates are ${standard.join(', ')}.`,
 		baudRate,
 	),
-	wire: (value) => (standard.includes(value as number) ? String(value) : `CUSTOM,${value}`),
+	wire: (value) => (typeof value === 'number' && standard.includes(value) ? String(value) : `CUSTOM,${value}`),
 });
 
 const uartParams: Param[] = [

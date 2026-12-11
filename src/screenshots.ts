@@ -50,7 +50,7 @@ export class ScreenshotStore {
 				writeFileSync(path, data, { flag: 'wx' });
 				return path;
 			} catch (cause) {
-				if ((cause as NodeJS.ErrnoException).code !== 'EEXIST') throw cause;
+				if (!(cause instanceof Error && 'code' in cause && cause.code === 'EEXIST')) throw cause;
 			}
 		}
 	}

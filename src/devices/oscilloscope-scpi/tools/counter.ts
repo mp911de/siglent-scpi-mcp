@@ -13,7 +13,7 @@ import {
 	settings,
 	type Values,
 } from '../../../tools/params.ts';
-import { type Channel, channels } from '../scope.ts';
+import { channels } from '../scope.ts';
 import { destructive, mutating, readOnly, tool } from './define.ts';
 
 const MODE = ':COUNter:MODE';
@@ -122,7 +122,7 @@ export const counterTools = [
 		handler: (input: Values, scope) => {
 			const commands = plan(...settings(params, input));
 			return scope.execute(async (session) => {
-				if (input.source !== undefined) scope.requireChannel(input.source as Channel);
+				if (typeof input.source === 'string') scope.requireChannel(input.source);
 				for (const command of commands) await session.command(command);
 				const state = await readback(session, applied(params, input));
 				compare(scope, params, input, state, 'a level is clamped to what the source can measure');

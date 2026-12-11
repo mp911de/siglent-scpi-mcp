@@ -7,6 +7,9 @@ export const RESOLUTION = ':ACQuire:RESolution';
 
 export const channels = ['C1', 'C2', 'C3', 'C4'] as const;
 export type Channel = (typeof channels)[number];
+const channelSet = new Set<string>(channels);
+
+export const isChannel = (value: string): value is Channel => channelSet.has(value);
 
 const adcBits = /^(\d+)\s*Bits?$/i;
 
@@ -30,7 +33,8 @@ export class ScpiScope extends Instrument {
 		return { bits, raw };
 	}
 
-	requireChannel(channel: Channel): void {
+	requireChannel(channel: string): void {
+		if (!isChannel(channel)) throw new UnsupportedError(`${channel} is not an analog channel.`);
 		const available = this.capabilities?.channels;
 		if (available !== undefined && Number(channel.slice(1)) > available) {
 			throw new UnsupportedError(

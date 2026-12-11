@@ -272,7 +272,7 @@ export const measureTools = [
 			'Turn measurement statistics on or off, or clear accumulated values. Statistics apply to measurements installed with measure. Read them with get_measurement_statistics. Reset has no query form. SDS1000X-E only.',
 		input: z.object(inputs(statistics)),
 		annotations: mutating,
-		handler: (input: Values, scope) => {
+		handler: (input, scope) => {
 			const commands = plan(...settings(statistics, input));
 			return scope.execute(async (session) => {
 				scope.require('xe');

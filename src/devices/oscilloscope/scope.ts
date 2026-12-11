@@ -7,6 +7,9 @@ export { UnsupportedError, withWarnings } from '../../scpi/instrument.ts';
 
 export const channels = ['C1', 'C2', 'C3', 'C4'] as const;
 export type Channel = (typeof channels)[number];
+const channelSet = new Set<string>(channels);
+
+export const isChannel = (value: string): value is Channel => channelSet.has(value);
 
 export const headerModes = ['OFF', 'SHORT', 'LONG'] as const;
 export type HeaderMode = (typeof headerModes)[number];
@@ -48,7 +51,8 @@ export class Scope extends Instrument {
 		if (support === 'unknown') this.warn(`Support for ${feature} commands on ${model} (${family}) is unknown`);
 	}
 
-	requireChannel(channel: Channel): void {
+	requireChannel(channel: string): void {
+		if (!isChannel(channel)) throw new UnsupportedError(`${channel} is not an analog channel.`);
 		const available = this.capabilities?.channels;
 		if (available !== undefined && Number(channel.slice(1)) > available) {
 			throw new UnsupportedError(
