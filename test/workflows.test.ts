@@ -209,7 +209,7 @@ describe('workflow: waveform transfer (pp. 262-274, 331-333)', () => {
 			'C1:WF? DAT2',
 		]);
 		const waveform = result.waveform as { time: number[]; voltage: number[] };
-		expect(waveform.voltage).toBeEqual([0.54, 0.44]);
+		expect(waveform.voltage).toBeEqual([0.54, 0.42]);
 		expect(waveform.time).toBeEqual([-3.5e-8, -3.4e-8]);
 	});
 

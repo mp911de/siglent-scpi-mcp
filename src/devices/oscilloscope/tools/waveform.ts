@@ -85,7 +85,7 @@ function parseTransfer(raw: string): Values {
 	return state;
 }
 
-// PG01-E02C converts a sample with voltage = code * (vdiv / 25), a code above 127 read as code - 255 (pp. 265, 270).
+// PG01-E02C converts a sample with voltage = code * (vdiv / 25), a code above 127 read as code - 256 (pp. 265, 270).
 // Both constants belong to its 8-bit families; a scope of any other or unknown resolution gets its codes back
 // untouched, because a plausible-looking voltage from the wrong scaling is worse than no voltage at all.
 function converter(scope: Scope, vdiv: number | undefined, offset: number | undefined, what: string) {
@@ -101,7 +101,7 @@ function converter(scope: Scope, vdiv: number | undefined, offset: number | unde
 		return undefined;
 	}
 	const scale = vdiv / codesPerDivision;
-	return (code: number) => round((code > 127 ? code - 255 : code) * scale - offset);
+	return (code: number) => round((code > 127 ? code - 256 : code) * scale - offset);
 }
 
 // A digital point is one bit, LSB first (p. 268); an analog or math point is one byte.

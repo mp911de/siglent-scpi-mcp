@@ -111,7 +111,7 @@ describe('waveform tools', () => {
 			expect(missing.isError).toBe(true);
 		});
 
-		it('plans the transfer, reads it back and converts codes the way the guide does', async () => {
+		it('plans the transfer, reads it back and converts codes', async () => {
 			const result = await call(harness);
 			assertSent(harness.fake, [
 				'C1:VDIV?',
@@ -129,8 +129,7 @@ describe('waveform tools', () => {
 				requested: { sparsing: 0, points: 1000, first_point: 0 },
 				applied: { raw: 'WFSU SP,0,NP,1000,FP,0', sparsing: 0, points: 1000, first_point: 0 },
 			});
-			// 0x02 is the guide's own first point: 2 * (0.5 / 25) - (-0.5) = 0.54 V, and 0xFC is 252 - 255 = -3.
-			expect(samples(result, 'voltage')).toBeEqual([0.54, 0.44, 0.5, 3.04]);
+			expect(samples(result, 'voltage')).toBeEqual([0.54, 0.42, 0.5, 3.04]);
 			expect(samples(result, 'time')).toBeEqual([-35e-9, -34e-9, -33e-9, -32e-9]);
 			expect(truncated(result)).toBe(false);
 			expect(warnings(result)).toBeEqual([]);
@@ -144,7 +143,7 @@ describe('waveform tools', () => {
 				resolution: { bits: 8, codesPerDivision: 25 },
 				converted: true,
 			});
-			expect(payload(result).summary).toBeEqual({ count: 4, min: 0.44, max: 3.04, mean: 1.13 });
+			expect(payload(result).summary).toBeEqual({ count: 4, min: 0.42, max: 3.04, mean: 1.125 });
 		});
 
 		it('sends the sparsing and first point the caller asked for and warns that their timing is unverified', async () => {
@@ -167,13 +166,24 @@ describe('waveform tools', () => {
 		it('returns the statistics only, or a csv resource, without changing the transfer', async () => {
 			const summary = await call(harness, { output: 'summary' });
 			expect(payload(summary).waveform).toBe(undefined);
-			expect(payload(summary).summary).toBeEqual({ count: 4, min: 0.44, max: 3.04, mean: 1.13 });
+			expect(payload(summary).summary).toBeEqual({ count: 4, min: 0.42, max: 3.04, mean: 1.125 });
 
 			const csv = await call(harness, { output: 'csv' });
 			expect(payload(csv).csv).toBeEqual({ points: 4, truncated: false });
 			const [, resource] = csv.content as Array<{ resource: { mimeType: string; text: string } }>;
 			expect(resource?.resource.mimeType).toBe('text/csv');
 			expect(resource?.resource.text.split('\n').slice(0, 2).join('|')).toBe('time,voltage|-3.5e-8,0.54');
+		});
+
+		it('decodes signed 8-bit boundary values with zero offset', async () => {
+			await withReply(harness, 'C1:VDIV?', 'C1:VDIV 2.00E-01V', async () => {
+				await withReply(harness, 'C1:OFST?', 'C1:OFST 0.00E+00V', async () => {
+					await withReply(harness, 'C1:WF? DAT2', block(Buffer.from([0xff, 0x00, 0x01])), async () => {
+						const result = await call(harness);
+						expect(samples(result, 'voltage')).toBeEqual([-0.008, 0, 0.008]);
+					});
+				});
+			});
 		});
 
 		it('caps the points it returns inline and says so', async () => {
@@ -304,12 +314,12 @@ describe('waveform tools', () => {
 			expect(timing.interpolation_multiplier).toBe(20);
 			expect(timing.interval).toBe(1e-10);
 			expect(timing.first_time).toBe(-35e-9);
-			expect(payload(result).summary).toBeEqual({ count: 700, min: 0, max: 1, mean: 0.00142857142857 });
+			expect(payload(result).summary).toBeEqual({ count: 700, min: -0.04, max: 1, mean: 0.00137142857143 });
 		});
 
-		it('takes 0xFF as code 0 and one division as one MTVD, and applies no offset', async () => {
+		it('takes 0xFF as code -1 and one division as one MTVD, and applies no offset', async () => {
 			const result = await call(harness, { source: 'MATH' });
-			expect(samples(result, 'voltage').slice(0, 2)).toBeEqual([0, 1]);
+			expect(samples(result, 'voltage').slice(0, 2)).toBeEqual([-0.04, 1]);
 			expect(samples(result, 'time').slice(0, 2)).toBeEqual([-35e-9, -34.9e-9]);
 			const scaling = payload(result).scaling as Record<string, unknown>;
 			expect(scaling.offset).toBe(undefined);
