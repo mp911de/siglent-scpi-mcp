@@ -1,4 +1,4 @@
-// PG01-E02C's obsolete commands (pp. 283-305) stay off the modern tool surface: one registry, one reader, one sender.
+// PG01-E02C's obsolete commands (pp. 283-305) stay out of the current tool registry. The registry has one reader and one sender.
 import * as z from 'zod';
 import type { ScpiSession } from '../../../scpi/connection.ts';
 import { asQuantity, asState, parseFields, parseKeyValues } from '../../../scpi/values.ts';
@@ -469,8 +469,7 @@ const describe = (id: Id, support: Support) => {
 	};
 };
 
-// The one cross-field rule of the registry, and the guide's own: DATE performs validity checking (p. 291), so a day
-// its month does not have never reaches the clock.
+// DATE validates the day, month, and year together (p. 291) and returns an error for an invalid date.
 function calendar({ day, month, year }: Values): string | undefined {
 	const at = new Date(Number(year), months.indexOf(month as (typeof months)[number]), Number(day));
 	return at.getDate() === Number(day) ? undefined : `${String(day)} ${String(month)} ${String(year)} is not a date`;

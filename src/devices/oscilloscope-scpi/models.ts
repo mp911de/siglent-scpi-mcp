@@ -13,7 +13,7 @@ export interface Capabilities {
 }
 
 // Supported Models, guide p. 18, in the order the table prints them. The model strings are inferred from the series
-// names, which is why an unmatched model simply carries no floor rather than a guessed one.
+// names, so an unmatched model has no minimum version rather than a guessed one.
 const floors: Array<[RegExp, string]> = [
 	[/^SDS5\d{3}X/i, '0.9.0'],
 	[/^SDS2\d{3}X[ -]?Plus/i, '1.3.5R3'],

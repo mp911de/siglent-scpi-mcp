@@ -18,7 +18,6 @@ export interface LockIntent {
 
 export interface Driver<I extends Instrument = Instrument> {
 	readonly kind: DeviceKind;
-	// Distinguishes drivers that share a kind, such as the two oscilloscope dialects.
 	readonly label: string;
 	matches(model: string): boolean;
 	create(target: Target, options?: InstrumentOptions): I;
@@ -29,7 +28,6 @@ export interface Driver<I extends Instrument = Instrument> {
 	describe(instrument: I): { facts: string[]; warnings: string[] };
 }
 
-// The last driver matches everything, so an unrecognized instrument still gets identify, status and raw SCPI.
 const drivers: readonly Driver[] = [oscilloscopeScpi, oscilloscope, powerSupply, unknown];
 
 export const selectDriver = (model: string): Driver => drivers.find((driver) => driver.matches(model)) ?? unknown;

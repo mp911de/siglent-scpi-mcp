@@ -201,8 +201,6 @@ describe('server', () => {
 	});
 });
 
-// The three name lists this metadata replaced lived in the server, where a new high-impact tool was public until
-// somebody remembered to add its name.
 describe('tool exposure', () => {
 	const gated = {
 		dangerous: ['reboot_scope', 'shutdown_scope', 'calibrate_scope', 'configure_lan', 'scpi_command', 'scpi_query'],

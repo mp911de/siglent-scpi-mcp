@@ -32,8 +32,8 @@ const enabled = flag(
 	'History mode on or off. A frame, the list and playback require it to be on',
 	isOn,
 );
-// The guide describes the query as "the current number of history frames" while its own example reads back the frame
-// it just selected (p. 273), so the answer is treated as the current frame.
+// The guide calls this query "the current number of history frames", but its example returns the selected frame (p. 273).
+// Treat the answer as the current frame.
 const frame = param(
 	'frame',
 	':HISTORy:FRAMe',

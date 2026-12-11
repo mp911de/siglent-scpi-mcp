@@ -151,7 +151,6 @@ describe('waveform tools', () => {
 			await withReply(harness, 'WFSU?', 'WFSU SP,4,NP,10,FP,200', async () => {
 				const result = await call(harness, { sparsing: 4, points: 10, first_point: 200 });
 				expect(harness.fake.sent().slice(4)).toBeEqual(['WFSU SP,4,NP,10,FP,200', 'WFSU?', 'C1:WF? DAT2']);
-				// -(5e-9 * 14 / 2) + (200 + index * 4) * 1e-9
 				expect(samples(result, 'time')).toBeEqual([165e-9, 169e-9, 173e-9, 177e-9]);
 				warned(result, /timing.*unverified on hardware/i);
 			});

@@ -135,8 +135,6 @@ export class ScpiConnection {
 		return this.#socket !== undefined;
 	}
 
-	// A slot is taken before the work joins the chain and given back when it settles, so a rejected, failed or
-	// cancelled transaction leaves the depth where it found it.
 	execute<T>(work: (session: ScpiSession) => Promise<T>): Promise<T> {
 		const { maxQueueDepth } = this.#options;
 		if (this.#depth >= maxQueueDepth) {
@@ -198,7 +196,7 @@ export class ScpiConnection {
 		);
 		socket.on('close', () => this.#teardown(new ScpiError(`Connection to ${host}:${port} closed`)));
 		this.#socket = socket;
-		this.#current = { signal, sent: [] }; // the handshake is the connection's own traffic, not the caller's request
+		this.#current = { signal, sent: [] };
 		try {
 			await this.#options.onConnect?.(this.#session);
 		} catch (error) {

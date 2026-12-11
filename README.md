@@ -10,8 +10,7 @@ Structured logs and [OpenTelemetry observability](#observability) are built in.
 > It confirmed the waveform scaling chain end to end and a handful of round trips, and it found firmware behaviour the guides do not document.
 
 > [!NOTE]
-> At the risk of stating the obvious: Giving AI access to real-world machines that interact with electricity might lead to various outcomes.
-> Use this tooling with appropriate caution and make sure to familiarize yourself with the [security model](#security-model) built into the MCP server.
+> AI can control machines connected to electricity. Use caution and read the [security model](#security-model) before you use this server.
 
 ## Supported instruments
 

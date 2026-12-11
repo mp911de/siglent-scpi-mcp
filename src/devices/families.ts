@@ -30,7 +30,6 @@ const sds = (declaration: Omit<FamilyDeclaration, 'kind'>): FamilyDeclaration =>
 	...declaration,
 });
 
-// Declaration order decides among patterns, so SDS1000X-E stays ahead of the barer SDS1000X.
 const builtin: Record<string, FamilyDeclaration> = {
 	'SDS1000X-E': sds({ dialect: 'legacy', spo: true, guide: 'xe', models: [{ pattern: /^SDS1\d{3}X-E$/ }] }),
 	'SDS1000X-C': sds({ dialect: 'legacy', spo: true, guide: 'xe', models: [{ pattern: /^SDS1\d{3}X-C$/ }] }),
@@ -124,8 +123,6 @@ export interface ResolvedFamily {
 	declaration: FamilyDeclaration;
 }
 
-// Exact model strings always win over patterns; among patterns, inventory entries beat built-in ones and
-// declaration order decides the rest.
 export function resolveFamily(model: string): ResolvedFamily | undefined {
 	const match =
 		layers.find(({ models }) => models.includes(model)) ??

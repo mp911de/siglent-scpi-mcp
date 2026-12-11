@@ -334,8 +334,7 @@ const qualifiedState = (mnemonic: string): Param => ({
 // The serial buses of pp. 577-682. A bus is described the same way every time, which is the order it is sent in:
 // its lines with their thresholds, then the frame format that says how the bus is read, then the lengths that bound
 // its values, then the condition that picks which of those values apply, then the values themselves. A parameter
-// the guide gives a meaning only under one condition says so in its own text; nothing here refuses it beside
-// another, because the guide states the dependency as prose and the scope simply ignores what does not apply.
+// the guide gives a meaning only under one condition says so in its own text. The scope ignores values that do not apply.
 const threshold = measured('threshold', levelVolts, 'threshold of the trigger source in volts', VOLT);
 const rxSource = lineSource('rx_source', 'UART RX');
 const rxThreshold = lineThreshold('rx_threshold', 'UART RX');

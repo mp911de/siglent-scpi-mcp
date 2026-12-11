@@ -4,12 +4,6 @@ import { assertSent, payload } from './support/assertions.ts';
 import type { Reply } from './support/fake-scope.ts';
 import { type Harness, startHarness } from './support/harness.ts';
 
-// PG01-E02C's programming examples (pp. 306-337) drive the scope through whole tasks rather than single commands.
-// These walk the same tasks through the MCP tools and assert the traffic of the workflow, which no single-tool test
-// sees: the order two tools write in, and the state one leaves behind for the next one to read.
-//
-// Every scope here is the mock in test/support. Nothing below is evidence about a physical instrument.
-
 const call = (harness: Harness, name: string, args: Record<string, unknown> = {}) =>
 	harness.client.callTool({ name, arguments: args });
 
